@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบสมาชิกทีม</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#f68920;color:#273247;font-family:"Noto Sans Thai",sans-serif}
+button,input,textarea,select{font-family:"Noto Sans Thai",sans-serif}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7354e9;outline-offset:2px}
+.stage{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:25px 16px}
+.modal{width:min(400px,100%);background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 15px 35px rgba(0,0,0,.28)}
+.modal-head{height:49px;display:flex;align-items:center;justify-content:space-between;padding:0 18px 0 21px;color:white;background:linear-gradient(105deg,#10b981,#0d9488)}
+#modal-title{font-size:17px;font-weight:800;margin:0;line-height:1.4}
+.close{color:white;border:0;background:none;font-size:22px;font-weight:800;width:24px;height:28px;display:grid;place-items:center;line-height:1;padding:0}
+.fields{padding:16px 18px 17px}.login .fields{padding:17px 19px 18px}.field{margin-bottom:13px}.field:last-child{margin-bottom:0}
+#member-stage label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.label-icon{margin-right:5px;font-size:13px}
+#member-stage input,#member-stage textarea{width:100%;border:1px solid #e3e7ed;border-radius:7px;background:white;color:#273247;padding:8px 10px;font-size:13px;outline:none}
+#member-stage input{height:38px}#member-stage textarea{height:72px;resize:vertical;min-height:72px}
+#member-stage input::placeholder,#member-stage textarea::placeholder{color:#9ca6b6;opacity:1}
+.hint{margin:5px 0 0;color:#758196;font-size:10px;line-height:1.6}
+.icon-picker{width:100%;height:45px;display:grid;place-items:center;border:1px solid #e3e7ed;background:#f8f9fa;border-radius:7px;font-size:20px}
+.icon-options{display:none;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding-top:12px}.icon-options.open{display:grid}
+.icon-options button{border:1px solid #e3e7ed;border-radius:9px;background:#fff;width:100%;height:45px;font-size:23px;display:grid;place-items:center}
+.icon-options button:hover,.icon-options button:focus-visible{border-color:#10b981;background:#ecfdf5}
+.actions{display:flex;gap:11px;padding:11px 18px;background:#f8f9fa;border-top:1px solid #e5e8ee}.login .actions{padding:11px 19px}
+.actions button{flex:1;min-width:0;height:34px;border-radius:7px;font-weight:700;font-size:13px}
+.secondary{color:#283347;border:1px solid #d5dbe3;background:transparent}.primary{color:#fff;border:0;background:linear-gradient(105deg,#10b981,#0d9488)}
+.primary:disabled{opacity:.6;cursor:wait}
+.message{margin:0 18px 12px;font-size:12px;line-height:1.6;color:#b4233a}.message:empty{display:none}
+.switcher{text-align:center;margin:14px 0 0;color:#fff;font-size:12px}.switcher button{background:none;border:0;color:#fff;font-size:12px;font-weight:700;text-decoration:underline;padding:2px}
+.closed-panel{text-align:center;color:white}
+#member-stage{background:#f68920;padding:28px 16px}
+#app-wrap{width:min(400px,100%)}
+#closed-panel{background:#f8f7f6;color:#273247;border-radius:16px;padding:24px 21px 21px;box-shadow:0 16px 38px rgba(44,20,5,.23);text-align:center}
+#closed-panel h2{margin:0;color:#e59600;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.5px}
+#closed-panel .welcome-subtitle{font-size:12px;margin:2px 0 21px;color:#374151;font-weight:500}
+#closed-panel button{display:block;width:100%;height:45px;margin:0 0 11px;font-size:13px;border:0;border-radius:8px;color:white;font-weight:700;background:linear-gradient(100deg,#f1b900,#df7c00)}
+#closed-panel button.purple{background:linear-gradient(100deg,#10b981,#0d9488)}
+#closed-panel button:last-child{margin-bottom:0}
+#member-stage .modal{width:100%;border-radius:16px;box-shadow:0 16px 38px rgba(44,20,5,.23)}
+#member-stage .modal-head{background:linear-gradient(100deg,#f1b900,#df7c00)}
+#member-stage .login .modal-head{background:linear-gradient(100deg,#10b981,#0d9488)}
+#member-stage .primary{background:linear-gradient(100deg,#f1b900,#df7c00)}
+#member-stage .login .primary{background:linear-gradient(100deg,#10b981,#0d9488)}
+#member-stage .switcher{color:#fff}
+#member-stage button:hover:not(:disabled){filter:brightness(1.05)}
+[hidden]{display:none!important}
+#mission-app{font-family:'Prompt',sans-serif;background-color:#f68920}
+#mission-app button,#mission-app input,#mission-app textarea{font-family:'Prompt',sans-serif}
+.app-wrapper{min-height:100vh;width:100%;overflow-x:hidden;background:#f68920}
+.glass-card{background:rgba(255,255,255,.95);backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,.7);border-radius:20px;box-shadow:0 8px 32px rgba(0,0,0,.08)}
+.nav-btn{transition:all .3s ease;font-weight:500}.nav-btn.active{background:linear-gradient(135deg,#1e3a8a 0%,#0f766e 100%);color:#fff;box-shadow:0 8px 20px rgba(30,58,138,.35);transform:translateY(-2px)}
+.nav-btn:not(.active){background:rgba(255,255,255,.7);color:#1e3a8a;border:1px solid rgba(30,58,138,.15)}
+.beaker-container{position:relative;width:90px;margin:0 auto}.beaker{width:90px;height:240px;border:3px solid #0f766e;border-radius:0 0 18px 18px;border-top:none;position:relative;box-shadow:inset 0 2px 10px rgba(15,118,110,.2),0 8px 24px rgba(15,118,110,.25)}
+.beaker-top{width:100px;height:16px;border:3px solid #0f766e;border-bottom:none;border-radius:9px 9px 0 0;margin:0 auto;position:relative;left:-5px}
+.beaker-liquid{position:absolute;bottom:0;width:100%;transition:height 1.5s cubic-bezier(.34,1.56,.64,1);border-radius:0 0 16px 16px}
+.bubble{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%;animation:rise 4s infinite ease-in}
+@keyframes rise{0%{transform:translateY(0) scale(1);opacity:.7}100%{transform:translateY(-210px) scale(.2);opacity:0}}
+.scale-line{position:absolute;right:-25px;width:18px;height:2px}.scale-label{position:absolute;right:-45px;font-size:10px;font-weight:600}
+.toast{position:fixed;top:24px;right:24px;z-index:9999;padding:14px 28px;border-radius:14px;color:#fff;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+.countdown{font-variant-numeric:tabular-nums;letter-spacing:1px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);z-index:1000;display:flex;align-items:center;justify-content:center;padding:16px}
+.delete-confirm{background:#fff;border-radius:20px;padding:28px;max-width:360px;width:90%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+@keyframes scaleIn{from{transform:scale(.85) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+.animate-scale-in{animation:scaleIn .4s cubic-bezier(.34,1.56,.64,1)}
+#mission-app input,#mission-app textarea{transition:all .3s ease}
+#mission-app input:focus,#mission-app textarea:focus{outline:none;box-shadow:0 0 0 3px rgba(99,102,241,.1),0 0 0 1px rgba(99,102,241,.4);border-color:#6366f1}
+#mission-app button:active{transform:scale(.98)}
+</style>
+<script>
+/* ===== เชื่อมต่อ Google Sheets (ผ่าน Google Apps Script) =====
+   วาง URL ของ Web app ที่ได้จากการ Deploy ไว้ระหว่างเครื่องหมายคำพูดด้านล่าง */
+const API_URL='https://script.google.com/macros/s/AKfycbwzqSyNPqHel2-eXRW-Yu53TweluLPB8Xkj8U7aMLfC3i4nNPQNkOsp9Ol5iIjYEmR8gw/exec';
+const POLL_MS=5000; // ดึงข้อมูลใหม่ทุก 5 วินาที
+(function(){
+  let handler=null,lastStr=null,timer=null,busy=false;
+  const configured=()=>/^https:\/\/script\.google\.com\//.test(API_URL);
+  async function fetchList(){
+    const res=await fetch(API_URL+'?action=list&t='+Date.now(),{cache:'no-store'});
+    const j=await res.json();
+    if(!j.ok)throw Error(j.error||'list failed');
+    return j.data;
+  }
+  async function post(action,record){
+    const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,record})});
+    const j=await res.json();
+    if(!j.ok)throw Error(j.error||action+' failed');
+    return j;
+  }
+  async function refresh(force){
+    if(busy)return;busy=true;
+    try{
+      const data=await fetchList(),str=JSON.stringify(data);
+      if(force||str!==lastStr){lastStr=str;if(handler&&handler.onDataChanged)handler.onDataChanged(data)}
+    }finally{busy=false}
+  }
+  window.dataSdk={
+    async init(h){
+      handler=h;
+      if(!configured()){console.error('ยังไม่ได้ตั้งค่า API_URL ของ Google Apps Script');return{isOk:false}}
+      try{await refresh(true)}catch(e){console.error(e);return{isOk:false}}
+      clearInterval(timer);
+      timer=setInterval(()=>{if(!document.hidden)refresh(false).catch(()=>{})},POLL_MS);
+      return{isOk:true};
+    },
+    async create(rec){try{await post('create',rec);busy=false;await refresh(true);return{isOk:true}}catch(e){console.error(e);return{isOk:false}}},
+    async update(rec){try{await post('update',rec);busy=false;await refresh(true);return{isOk:true}}catch(e){console.error(e);return{isOk:false}}},
+    async delete(rec){try{await post('delete',rec);busy=false;await refresh(true);return{isOk:true}}catch(e){console.error(e);return{isOk:false}}}
+  };
+})();
+</script>
+</head>
+<body>
+<main id="member-stage" class="stage">
+  <div id="app-wrap">
+    <section id="modal" class="modal" aria-labelledby="modal-title" hidden>
+      <header class="modal-head">
+        <h1 id="modal-title">📝 ลงทะเบียน</h1>
+        <button id="close-button" class="close" type="button" aria-label="ปิด">×</button>
+      </header>
+      <form id="register-form" novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="register-username"><span class="label-icon">👤</span> ชื่อผู้ใช้</label><input id="register-username" autocomplete="off" placeholder="สร้างชื่อผู้ใช้" required>
+          </div>
+          <div class="field">
+            <label for="register-team"><span class="label-icon">👥</span> ชื่อทีม</label><input id="register-team" autocomplete="off" placeholder="ชื่อทีม (จะแสดงในระบบแทนชื่อผู้ใช้)" required>
+          </div>
+          <div class="field">
+            <label for="register-members"><span class="label-icon">📝</span> สมาชิกในทีม</label><textarea id="register-members" placeholder="พิมพ์ชื่อสมาชิก (คั่นด้วย Enter)"></textarea>
+            <p class="hint">💡 พิมพ์ชื่อสมาชิกแต่ละคน แล้วกด Enter เพื่อเพิ่มคนถัดไป</p>
+          </div>
+          <div class="field">
+            <label for="icon-picker"><span class="label-icon">🎨</span> เลือกไอคอน</label><button id="icon-picker" class="icon-picker" type="button" aria-label="เลือกไอคอน" aria-expanded="false">😊</button>
+            <div id="icon-options" class="icon-options" aria-label="ตัวเลือกไอคอน">
+              <button type="button" aria-label="ไอคอนยิ้ม">😊</button><button type="button" aria-label="ไอคอนยิ้มกว้าง">😄</button><button type="button" aria-label="ไอคอนกอด">🤗</button><button type="button" aria-label="ไอคอนแว่นกันแดด">😎</button><button type="button" aria-label="ไอคอนฉลอง">🥳</button><button type="button" aria-label="ไอคอนตาหัวใจ">😍</button>
+              <button type="button" aria-label="ไอคอนแว่นตา">🤓</button><button type="button" aria-label="ไอคอนเทวดา">😇</button><button type="button" aria-label="ไอคอนพลุกระดาษ">🎉</button><button type="button" aria-label="ไอคอนดาว">⭐</button><button type="button" aria-label="ไอคอนดาวส่องแสง">🌟</button><button type="button" aria-label="ไอคอนประกาย">✨</button>
+              <button type="button" aria-label="ไอคอนสายรุ้ง">🌈</button><button type="button" aria-label="ไอคอนสิงโต">🦁</button><button type="button" aria-label="ไอคอนเสือ">🐯</button><button type="button" aria-label="ไอคอนแพนด้า">🐼</button><button type="button" aria-label="ไอคอนโคอาลา">🐨</button><button type="button" aria-label="ไอคอนเพนกวิน">🐧</button>
+              <button type="button" aria-label="ไอคอนผีเสื้อ">🦋</button><button type="button" aria-label="ไอคอนเต่า">🐢</button><button type="button" aria-label="ไอคอนจิ้งจอก">🦊</button><button type="button" aria-label="ไอคอนกระต่าย">🐰</button><button type="button" aria-label="ไอคอนแมว">🐱</button><button type="button" aria-label="ไอคอนสุนัข">🐶</button>
+              <button type="button" aria-label="ไอคอนยูนิคอร์น">🦄</button><button type="button" aria-label="ไอคอนมังกร">🐉</button><button type="button" aria-label="ไอคอนหุ่นยนต์">🤖</button><button type="button" aria-label="ไอคอนมนุษย์ต่างดาว">👽</button><button type="button" aria-label="ไอคอนเต็นท์ละครสัตว์">🎪</button><button type="button" aria-label="ไอคอนจานสี">🎨</button>
+              <button type="button" aria-label="ไอคอนจรวด">🚀</button><button type="button" aria-label="ไอคอนหัวใจ">❤️</button><button type="button" aria-label="ไอคอนสายฟ้า">⚡</button><button type="button" aria-label="ไอคอนต้นไม้">🌳</button>
+            </div>
+          </div>
+        </div>
+        <p id="register-message" class="message" role="status"></p>
+        <footer class="actions">
+          <button class="secondary" type="button" data-close>ยกเลิก</button><button id="register-submit" class="primary" type="submit">ลงทะเบียน</button>
+        </footer>
+      </form>
+      <form id="login-form" hidden novalidate>
+        <div class="fields">
+          <div class="field">
+            <label for="login-username"><span class="label-icon">👤</span> ชื่อผู้ใช้</label><input id="login-username" autocomplete="off" placeholder="กรอกชื่อผู้ใช้" required>
+          </div>
+          <div class="field">
+            <label for="login-team"><span class="label-icon">👥</span> ชื่อทีม</label><input id="login-team" autocomplete="off" placeholder="กรอกชื่อทีม" required>
+          </div>
+        </div>
+        <p id="login-message" class="message" role="status"></p>
+        <footer class="actions">
+          <button class="secondary" type="button" data-close>ยกเลิก</button><button class="primary" type="submit">เข้าสู่ระบบ</button>
+        </footer>
+      </form>
+    </section>
+    <nav id="switcher" class="switcher" aria-label="สลับหน้า" hidden>
+      <span id="switch-label">มีบัญชีอยู่แล้ว?</span> <button id="switch-button" type="button">ลงชื่อเข้าใช้</button>
+    </nav>
+    <section id="closed-panel" class="closed-panel" aria-labelledby="welcome-title">
+      <h2 id="welcome-title">🎯 MISSION SYSTEM</h2>
+      <p class="welcome-subtitle">พิชิตภารกิจ</p>
+      <button id="open-login" type="button">🔑 ลงชื่อเข้าใช้</button><button id="open-register" class="purple" type="button">📝 ลงทะเบียน</button>
+    </section>
+  </div>
+</main>
+
+<main id="mission-app" class="app-wrapper" hidden>
+  <div class="w-full min-h-screen p-4 md:p-6">
+    <header id="header" class="bg-white px-4 py-3 rounded-xl mb-4 flex items-center justify-between shadow-md border-2 border-yellow-200">
+      <div>
+        <h1 id="app-title" class="text-xl font-bold" style="color:#eab308">🎯 MISSION SYSTEM</h1>
+        <p id="header-subtitle" class="text-xs font-medium mt-0.5 text-yellow-600">พิชิตภารกิจ</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button id="user-emoji" type="button" class="text-2xl hover:opacity-80" onclick="showTeamInfo(loggedInUser)" title="ข้อมูลทีม">😊</button><span id="username-text" class="text-sm font-semibold text-black"></span><button onclick="handleLogout()" class="ml-2 px-3 py-1 bg-red-500 text-white rounded-lg text-xs font-medium hover:bg-red-600">ออกจากระบบ</button>
+      </div>
+    </header>
+    <nav id="nav-bar" class="flex gap-2 mb-4 justify-center flex-wrap" aria-label="เมนูหลัก">
+      <button onclick="switchPage('missions')" id="nav-missions" class="nav-btn active px-4 py-2 rounded-xl text-sm whitespace-nowrap">🗺️ ภารกิจ</button><button onclick="switchPage('status')" id="nav-status" class="nav-btn px-4 py-2 rounded-xl text-sm whitespace-nowrap">📊 ความก้าวหน้า</button><button onclick="switchPage('progress')" id="nav-progress" class="nav-btn px-4 py-2 rounded-xl text-sm whitespace-nowrap">🏆 พิชิตภารกิจ</button><button onclick="switchPage('admin')" id="nav-admin" class="nav-btn px-4 py-2 rounded-xl text-sm whitespace-nowrap">🔒 สำหรับครูผู้สอน</button>
+    </nav>
+    <section id="page-missions" class="page-content"></section>
+    <section id="page-status" class="page-content hidden"></section>
+    <section id="page-progress" class="page-content hidden"></section>
+    <section id="page-admin" class="page-content hidden"></section>
+    <section id="page-submit" class="page-content hidden"></section>
+  </div>
+</main>
+<div id="toast-container" role="status" aria-live="polite"></div>
+
+<div id="mission-code-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-[1200] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="mission-code-title">
+  <form id="mission-code-form" class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-scale-in">
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3">
+      <h2 id="mission-code-title" class="text-lg font-bold text-white">กรอกรหัสก่อนดำเนินการ</h2>
+    </div>
+    <div class="p-5">
+      <label for="mission-code-input" class="block text-sm font-semibold text-gray-700 mb-2">รหัสยืนยัน</label><input id="mission-code-input" type="text" inputmode="numeric" autocomplete="off" class="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm" aria-describedby="mission-code-error">
+      <p id="mission-code-error" class="text-sm text-red-600 mt-2" role="alert"></p>
+    </div>
+    <div class="px-5 py-3 bg-gray-50 flex gap-3 border-t">
+      <button id="mission-code-cancel" type="button" class="flex-1 px-3 py-2 border-2 border-gray-300 text-gray-700 rounded-lg font-medium text-sm">ยกเลิก</button><button type="submit" class="flex-1 px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg font-semibold text-sm">ยืนยัน</button>
+    </div>
+  </form>
+</div>
+
+<div id="add-mission-form" class="hidden fixed inset-0 bg-black/70 backdrop-blur-md z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="add-mission-title">
+  <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-scale-in">
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-3 flex justify-between items-center">
+      <h2 id="add-mission-title" class="text-lg font-bold text-white">➕ เพิ่มภารกิจใหม่</h2>
+      <button onclick="hideAddMission()" class="text-white text-2xl leading-none" aria-label="ปิด">✕</button>
+    </div>
+    <div class="p-5 space-y-3 max-h-[60vh] overflow-y-auto">
+      <div>
+        <label for="new-mission-name" class="block text-sm font-semibold text-gray-700 mb-1">🎯 ชื่อภารกิจ</label><input id="new-mission-name" type="text" placeholder="เช่น แบบฝึกหัดบท 5" class="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm">
+      </div>
+      <div>
+        <label for="new-mission-detail" class="block text-sm font-semibold text-gray-700 mb-1">📝 รายละเอียด</label><textarea id="new-mission-detail" placeholder="พิมพ์รายละเอียดภารกิจ" class="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm resize-none" rows="3"></textarea>
+      </div>
+      <div>
+        <label for="new-mission-link" class="block text-sm font-semibold text-gray-700 mb-1">🔗 ลิงค์ภารกิจ</label><input id="new-mission-link" type="url" placeholder="https://example.com/file.pdf" class="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm">
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="new-mission-deadline" class="block text-sm font-semibold text-gray-700 mb-1">⏰ กำหนดส่ง</label><input id="new-mission-deadline" type="datetime-local" class="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm">
+        </div>
+        <div>
+          <label for="new-mission-score" class="block text-sm font-semibold text-gray-700 mb-1">⭐ คะแนนเต็ม</label><input id="new-mission-score" type="number" value="10" min="1" class="w-full px-3 py-2 border-2 border-gray-200 rounded-lg text-sm">
+        </div>
+      </div>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="block text-sm font-semibold text-gray-700">❓ คำถามสำหรับผู้เรียน</span><button type="button" onclick="addMissionQuestionField()" class="px-2.5 py-1 bg-indigo-100 text-indigo-700 rounded-lg text-xs font-semibold">＋ เพิ่มข้อ</button>
+        </div>
+        <div id="mission-question-list" class="space-y-2"></div>
+        <p class="text-xs text-gray-500 mt-1">คำถามจะแสดงในหน้าส่งงาน ให้ผู้เรียนตอบได้ทันที</p>
+      </div>
+    </div>
+    <div class="px-6 py-3 bg-gray-50 flex gap-3 border-t">
+      <button onclick="hideAddMission()" class="flex-1 px-3 py-2 border-2 border-gray-300 text-gray-700 rounded-lg font-medium text-sm">ยกเลิก</button><button id="save-mission-btn" onclick="saveMission()" class="flex-1 px-3 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg font-semibold text-sm">สร้าง</button>
+    </div>
+  </div>
+</div>
+
+<div id="submit-confirm-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="submit-confirm-title">
+  <div class="delete-confirm">
+    <h2 id="submit-confirm-title" class="text-lg font-semibold mb-5">ยืนยันส่งภารกิจ</h2>
+    <div class="flex gap-3 justify-center">
+      <button id="cancel-submit-confirm" type="button" class="px-4 py-2 bg-gray-200 rounded-lg font-medium">ยกเลิก</button><button id="confirm-submit-btn" type="button" class="px-4 py-2 bg-green-500 text-white rounded-lg font-medium">ยืนยัน</button>
+    </div>
+  </div>
+</div>
+
+<div id="delete-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+  <div class="delete-confirm">
+    <h2 id="delete-title" class="text-lg font-semibold mb-2">ยืนยันการลบ</h2>
+    <p class="text-gray-600 mb-4">คุณต้องการลบภารกิจนี้?</p>
+    <div class="flex gap-3 justify-center">
+      <button onclick="cancelDelete()" class="px-4 py-2 bg-gray-200 rounded-lg font-medium">ยกเลิก</button><button id="confirm-delete-btn" onclick="confirmDelete()" class="px-4 py-2 bg-red-500 text-white rounded-lg font-medium">ลบ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=(v,n=12000)=>String(v??'').replace(/\r\n/g,'\n').trim().slice(0,n);
+const key=v=>clean(v).replace(/\s+/g,' ').toLocaleLowerCase();
+const rm=id=>{const x=$(id);if(x)x.remove()};
+const safeUrl=v=>{try{const u=new URL(v);return ['https:','http:'].includes(u.protocol)?u.href:''}catch(_){return''}};
+let records=[],ready=false,mode='register',selectedIcon='😊',loggedInUser=null,currentPage='missions',selectedMission=null,deleteTarget=null,initialTimer;
+const EM=['🎯','📚','🧩','💡','🔬','🚀','🏆','🎮','🧠','⭐','🌟','🔥','🎨','🎵','⚽','🌈','🦄','🐉','🤖','👾','🛸','🌍','🪐','🔭','💻','⌨️','🖥️','📱','🔑','🗝️','💎','👑','🎁','🎉','🍀','🌻','🐯','🦁','🐼','🦊','🐧','🦋','🐬','🏅','🥇','🎓'];
+const COLORS=['from-orange-400 to-red-500','from-amber-400 to-orange-500','from-yellow-400 to-amber-500','from-lime-400 to-yellow-500','from-green-400 to-lime-500','from-teal-400 to-green-500','from-cyan-400 to-teal-500','from-blue-400 to-cyan-500','from-indigo-400 to-blue-500','from-purple-400 to-indigo-500'];
+const isMember=r=>!r.type||r.type==='user';
+const userOf=u=>records.find(r=>isMember(r)&&r.username===u);
+const sortedMissions=ms=>[...ms].sort((a,b)=>(Number(a.max_score)||0)-(Number(b.max_score)||0));
+const missions=()=>records.filter(r=>r.type==='mission');
+const submissions=()=>records.filter(r=>r.type==='submission');
+const mySubs=()=>submissions().filter(r=>r.username===loggedInUser);
+const submittedLocally=new Set(),submittingMissions=new Set();
+const submissionKey=m=>`${loggedInUser}\u0000${m.__backendId}`;
+const isSubmitted=m=>!!loggedInUser&&(submittedLocally.has(submissionKey(m))||mySubs().some(s=>s.file_name?s.file_name===m.__backendId:s.mission_name===m.mission_name));
+const isDone=m=>mySubs().some(s=>(s.file_name?s.file_name===m.__backendId:s.mission_name===m.mission_name)&&s.status==='ตรวจแล้ว');
+const completeCount=ms=>ms.filter(isDone).length;
+const blankRecord=()=>({type:'',username:'',team_name:'',members:'',icon:'',created_at:'',mission_name:'',mission_detail:'',deadline:'',max_score:0,link:'',question:'',answer:'',note:'',file_name:'',score_received:-1,status:'',submitted_at:'',team_members:''});
+const CONN_ERR='ยังไม่สามารถเชื่อมต่อข้อมูลได้ กรุณาลองใหม่อีกครั้ง';
+const handler={onDataChanged(data){clearTimeout(initialTimer);records=data;ready=true;if(loggedInUser){if(!userOf(loggedInUser)){handleLogout(false);return}setHeaderUser();if(currentPage==='submit'){const m=missions().find(x=>x.__backendId===selectedMission);if(m&&isSubmitted(m))renderSubmitPage()}else if(!document.activeElement?.closest('#page-admin'))renderCurrentPage()}}};
+async function initializeData(){ready=false;clearTimeout(initialTimer);initialTimer=setTimeout(()=>{if(!ready){$('register-message').textContent=CONN_ERR;$('login-message').textContent=CONN_ERR}},8000);try{const r=await window.dataSdk.init(handler);if(!r.isOk)throw Error()}catch(_){clearTimeout(initialTimer);$('register-message').textContent=CONN_ERR;$('login-message').textContent=CONN_ERR}}
+function showMode(next){mode=next;$('modal').hidden=false;$('closed-panel').hidden=true;$('switcher').hidden=false;$('modal').classList.toggle('login',next==='login');$('modal-title').textContent=next==='login'?'🔑 ลงชื่อเข้าใช้':'📝 ลงทะเบียน';$('register-form').hidden=next!=='register';$('login-form').hidden=next!=='login';$('switch-label').textContent=next==='login'?'ยังไม่มีบัญชี?':'มีบัญชีอยู่แล้ว?';$('switch-button').textContent=next==='login'?'ลงทะเบียน':'ลงชื่อเข้าใช้';$('register-message').textContent='';$('login-message').textContent=''}
+function closeModal(){$('modal').hidden=true;$('switcher').hidden=true;$('closed-panel').hidden=false}
+$('close-button').addEventListener('click',closeModal);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',closeModal));
+$('open-register').addEventListener('click',()=>showMode('register'));
+$('open-login').addEventListener('click',()=>showMode('login'));
+$('switch-button').addEventListener('click',()=>showMode(mode==='login'?'register':'login'));
+$('icon-picker').addEventListener('click',()=>{const open=$('icon-options').classList.toggle('open');$('icon-picker').setAttribute('aria-expanded',String(open))});
+$('icon-options').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selectedIcon=b.textContent;$('icon-picker').textContent=selectedIcon;$('icon-options').classList.remove('open');$('icon-picker').setAttribute('aria-expanded','false')}));
+$('register-form').addEventListener('submit',async event=>{event.preventDefault();const username=clean($('register-username').value),team=clean($('register-team').value),message=$('register-message');if(!username||!team){message.textContent='กรุณากรอกชื่อผู้ใช้และชื่อทีม';return}if(!ready){message.textContent=CONN_ERR;initializeData();return}if(records.length>=999){message.textContent='จำนวนสมาชิกเต็มแล้ว ไม่สามารถลงทะเบียนเพิ่มได้';return}if(records.some(r=>isMember(r)&&key(r.username)===key(username)&&key(r.team_name)===key(team))){message.textContent='ชื่อผู้ใช้และชื่อทีมนี้ลงทะเบียนแล้ว';return}if(records.some(r=>isMember(r)&&key(r.username)===key(username))){message.textContent='ชื่อผู้ใช้นี้มีอยู่แล้ว';return}const button=$('register-submit');if(button.disabled)return;button.disabled=true;button.textContent='กำลังบันทึก...';message.textContent='';try{const result=await window.dataSdk.create({...blankRecord(),type:'user',username,team_name:team,members:clean($('register-members').value),icon:selectedIcon,created_at:new Date().toISOString()});if(result.isOk)enterTeam(username,{username,team_name:team,icon:selectedIcon});else message.textContent='บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'}catch(_){message.textContent='บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'}finally{button.disabled=false;button.textContent='ลงทะเบียน'}});
+$('login-form').addEventListener('submit',event=>{event.preventDefault();const username=key($('login-username').value),team=key($('login-team').value);if(!username||!team){$('login-message').textContent='กรุณากรอกชื่อผู้ใช้และชื่อทีม';return}if(!ready){$('login-message').textContent=CONN_ERR;initializeData();return}const match=records.find(r=>isMember(r)&&key(r.username)===username&&key(r.team_name)===team);if(match)enterTeam(match.username,match);else $('login-message').textContent='ไม่พบชื่อผู้ใช้และชื่อทีมนี้ กรุณาตรวจสอบอีกครั้ง'});
+function enterTeam(username,record){loggedInUser=username;$('member-stage').hidden=true;$('mission-app').hidden=false;setHeaderUser(record);switchPage('missions')}
+function handleLogout(notify=true){$('submit-confirm-modal').classList.add('hidden');loggedInUser=null;selectedMission=null;cancelMissionCode();rm('mission-detail-overlay');rm('team-info-modal');rm('answer-popup-overlay');rm('feedback-modal-overlay');rm('submit-success-modal');hideAddMission();cancelDelete();$('mission-app').hidden=true;$('member-stage').hidden=false;showMode('login');if(notify)showToast('ออกจากระบบสำเร็จ 👋','success')}
+function showToast(msg,type){const t=document.createElement('div');t.className=`toast ${type==='success'?'bg-green-500':'bg-red-500'}`;t.textContent=msg;$('toast-container').appendChild(t);setTimeout(()=>t.remove(),3500)}
+function setHeaderUser(record=userOf(loggedInUser)){if(!record)return;$('user-emoji').textContent=record.icon||record.emoji||'😊';$('username-text').textContent=record.team_name||loggedInUser}
+function ov(id,inner,z='z-50'){rm(id);const o=document.createElement('div');o.id=id;o.className=`fixed inset-0 bg-black/70 backdrop-blur-md ${z} flex items-center justify-center p-4`;o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.innerHTML=inner;document.body.appendChild(o);return o}
+function box(w,head,title,body,foot='',close="this.closest('[role=dialog]').remove()"){return `<div class="bg-white rounded-2xl shadow-2xl w-full ${w} max-h-[90vh] overflow-y-auto animate-scale-in"><div class="bg-gradient-to-r ${head} px-5 py-3 flex justify-between items-center"><h2 class="text-lg font-bold text-white flex items-center gap-2">${title}</h2><button type="button" onclick="${close}" class="text-white text-2xl leading-none" aria-label="ปิด">✕</button></div><div class="p-5 space-y-3">${body}</div>${foot?`<div class="px-5 py-3 bg-gray-50 flex gap-3 border-t">${foot}</div>`:''}</div>`}
+function switchPage(page,verified=false){if(!loggedInUser)return;if(page==='admin'&&!verified){requestMissionCode('admin');return}currentPage=page;document.querySelectorAll('.page-content').forEach(p=>p.classList.add('hidden'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));const target=$(`page-${page}`);if(!target)return;target.classList.remove('hidden');const nav=$(`nav-${page}`);if(nav)nav.classList.add('active');renderCurrentPage()}
+function renderCurrentPage(){if(currentPage==='missions')renderMissions(missions());else if(currentPage==='status')renderStatus(mySubs());else if(currentPage==='progress')renderProgress(missions(),mySubs());else if(currentPage==='admin')renderAdmin(submissions());else if(currentPage==='submit')renderSubmitPage()}
+function getCountdownShort(dl){if(!dl)return'-';const diff=new Date(dl)-new Date();if(diff<=0)return'⏰ หมดเวลา';const d=Math.floor(diff/864e5),h=Math.floor(diff%864e5/36e5),m=Math.floor(diff%36e5/6e4);return d>0?`${d} วัน ${h} ชั่วโมง`:h>0?`${h} ชั่วโมง ${m} นาที`:`${m} นาที`}
+const isDeadlinePassed=dl=>!!dl&&new Date(dl)-new Date()<=0;
+function selectMission(id){selectedMission=id;renderCurrentPage()}
+function closeMission(){rm('mission-detail-overlay');selectedMission=null}
+function renderMissions(list){const sorted=sortedMissions(list),total=sorted.length,completed=completeCount(sorted),team=E(userOf(loggedInUser)?.team_name||loggedInUser);
+let html=`<div class="glass-card p-6 mb-4 max-w-6xl mx-auto"><div class="flex justify-between items-center mb-8 gap-3"><h2 class="text-2xl font-bold text-black">🗺️ เส้นทางภารกิจของ ${team}</h2><div class="flex items-center gap-2 shrink-0"><button onclick="showAddMission()" class="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-teal-600 text-white rounded-xl text-sm font-bold hover:shadow-lg transition-all">➕ เพิ่มภารกิจ</button></div></div>`;
+if(!total)html+=`<div class="text-center py-16 px-4"><div class="text-6xl mb-4">🚀</div><p class="text-lg font-semibold text-gray-700 mb-2">ยังไม่มีภารกิจ</p><p class="text-sm text-gray-500">กดปุ่ม "➕ เพิ่มภารกิจ" เพื่อเริ่มต้นการผจญภัย</p></div>`;
+else{html+=`<div class="relative px-4 py-8 overflow-x-auto"><div class="flex justify-between gap-2 items-start relative pb-12 min-w-max" style="z-index:10">`;
+sorted.forEach((m,i)=>{const done=isDone(m),sent=isSubmitted(m);html+=`<div class="flex-1 flex flex-col items-center" style="min-width:70px"><button onclick="selectMission('${E(m.__backendId)}')" oncontextmenu="showDeleteMenu(event,'${E(m.__backendId)}')" class="w-16 h-16 rounded-full flex items-center justify-center cursor-pointer transition-all hover:scale-110 font-bold shadow-lg relative mb-3 ${sent?'bg-gradient-to-br from-green-400 to-emerald-500':'bg-gradient-to-br from-yellow-400 to-amber-500'}" title="ภารกิจ ${i+1}"><span style="font-size:28px;line-height:1">${EM[i%EM.length]}</span>${sent?'<span class="absolute -bottom-2 bg-green-500 text-white rounded-full px-1">✓</span>':''}</button><div class="text-center w-full"><h3 class="text-xs font-bold text-gray-800 h-8">ภารกิจ ${i+1}</h3><p class="text-xs text-yellow-600 font-semibold">⭐ ${Number(m.max_score)||0}</p><p class="text-xs ${isDeadlinePassed(m.deadline)?'text-red-500':'text-orange-500'} font-medium countdown">${getCountdownShort(m.deadline)}</p></div></div>`});
+const pct=Math.min(100,Math.round(completed/total*100));
+html+=`</div><div class="relative h-2 rounded-full overflow-hidden bg-gray-300 mb-3"><div class="absolute top-0 left-0 h-full bg-gradient-to-r from-yellow-400 via-amber-500 to-green-500 rounded-full" style="width:${pct}%"></div></div><div class="text-center pt-2"><p class="text-sm font-bold text-gray-800">${completed} / ${total} ภารกิจสำเร็จ <span class="text-green-600">(${pct}%)</span></p></div></div>`}
+$('page-missions').innerHTML=html+'</div>';
+const m=selectedMission&&list.find(x=>x.__backendId===selectedMission);if(!m){rm('mission-detail-overlay');return}
+const idx=sorted.indexOf(m),url=safeUrl(m.link);
+const body=`<div class="p-4 bg-amber-50 border-l-4 border-amber-500 rounded"><p class="text-base text-amber-600 font-bold mb-3">📖 ศึกษาความรู้ก่อนเริ่ม</p><div class="text-sm text-amber-800 space-y-2"><div>1️⃣ กดลิงค์เนื้อหาภารกิจเพื่อศึกษาความรู้</div><div>2️⃣ ทำความเข้าใจเนื้อหาให้เรียบร้อย</div><div>3️⃣ เมื่อพร้อมแล้ว กดปุ่ม "เริ่มภารกิจ"</div></div></div>`
++(url?`<div class="p-4 bg-blue-50 border-l-4 border-blue-500 rounded"><p class="text-base text-blue-600 font-bold mb-2">🔗 ลิงค์เนื้อหาภารกิจ</p><a href="${E(url)}" target="_blank" rel="noopener noreferrer" class="text-base text-blue-600 hover:underline break-all font-semibold">${E(m.link)}</a></div>`:'')
++(m.mission_detail?`<div class="p-4 bg-indigo-50 border-l-4 border-indigo-500 rounded"><p class="text-base text-indigo-600 font-bold mb-2">📝 รายละเอียด</p><p class="text-base text-indigo-800 font-semibold whitespace-pre-wrap">${E(m.mission_detail)}</p></div>`:'')
++`<div class="grid grid-cols-3 gap-3 p-4 bg-gray-50 rounded-xl"><div class="text-center"><div class="text-xs text-gray-500 mb-1">📅 กำหนดส่ง</div><div class="text-sm font-bold text-gray-800">${m.deadline?new Date(m.deadline).toLocaleDateString('th-TH'):'-'}</div></div><div class="text-center border-l border-r"><div class="text-xs text-gray-500 mb-1">⏳ เหลือเวลา</div><div class="text-xs font-bold text-orange-500 countdown">${getCountdownShort(m.deadline)}</div></div><div class="text-center"><div class="text-xs text-gray-500 mb-1">⭐ คะแนนเต็ม</div><div class="text-sm font-bold text-indigo-600">${Number(m.max_score)||0}</div></div></div>`;
+const o=ov('mission-detail-overlay',box('max-w-md','from-yellow-500 to-amber-600',`<span class="text-4xl">${EM[idx%EM.length]}</span><span>${E(m.mission_name)}<span class="block text-sm font-normal text-indigo-100">ภารกิจที่ ${idx+1} / ${sorted.length}</span></span>`,body,`<button onclick="closeMission()" class="flex-1 px-3 py-2 border-2 border-gray-300 text-gray-700 rounded-lg font-medium text-sm">ยกเลิก</button>${isSubmitted(m)?'<button disabled class="flex-1 py-2 bg-green-100 text-green-700 rounded-lg font-bold text-sm cursor-not-allowed">✅ ส่งแล้ว</button>':`<button onclick="startSubmit('${E(m.__backendId)}')" class="flex-1 py-2 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-lg font-bold text-sm">🚀 เริ่มภารกิจ</button>`}`,'closeMission()'),'z-40');
+o.addEventListener('click',e=>{if(e.target===o)closeMission()})}
+function showDeleteMenu(ev,id){ev.preventDefault();rm('delete-context-menu');const m=document.createElement('div');m.id='delete-context-menu';m.className='fixed bg-white rounded-lg shadow-xl border z-[9999]';m.style.left=Math.min(ev.clientX,innerWidth-170)+'px';m.style.top=ev.clientY+'px';m.innerHTML=`<button onclick="deleteMission('${E(id)}')" class="w-full px-4 py-2 text-left text-red-600 hover:bg-red-50 font-medium text-sm rounded-lg">🗑️ ลบภารกิจ</button>`;document.body.appendChild(m);setTimeout(()=>document.addEventListener('click',()=>m.remove(),{once:true}),100)}
+let pendingMissionAction=null;
+function requestMissionCode(action,id=null){pendingMissionAction={action,id};$('mission-code-input').value='';$('mission-code-error').textContent='';$('mission-code-title').textContent=action==='add'?'กรอกรหัสก่อนเพิ่มภารกิจ':action==='admin'?'🔒 กรอกรหัสสำหรับครูผู้สอน':'กรอกรหัสก่อนลบภารกิจ';$('mission-code-modal').classList.remove('hidden');$('mission-code-input').focus()}
+function cancelMissionCode(){pendingMissionAction=null;$('mission-code-input').value='';$('mission-code-error').textContent='';$('mission-code-modal').classList.add('hidden')}
+$('mission-code-cancel').addEventListener('click',cancelMissionCode);
+$('mission-code-form').addEventListener('submit',event=>{event.preventDefault();const pending=pendingMissionAction;if(!pending)return;if($('mission-code-input').value.trim()!=='2544'){cancelMissionCode();showToast('รหัสไม่ถูกต้อง ยกเลิกการดำเนินการ','error');return}cancelMissionCode();if(pending.action==='add')openAddMissionForm();else if(pending.action==='delete')openDeleteConfirmation(pending.id);else if(pending.action==='admin')switchPage('admin',true)});
+function showAddMission(){requestMissionCode('add')}
+function qRow(n){return `<div class="flex items-start gap-2 mission-question-row"><span class="question-number text-sm font-bold text-indigo-500 pt-2">${n}.</span><textarea aria-label="คำถามข้อที่ ${n}" class="mission-question-input flex-1 px-3 py-2 border-2 border-indigo-200 rounded-lg text-sm resize-none" rows="3" placeholder="พิมพ์คำถามข้อที่ ${n}"></textarea>${n>1?`<button type="button" onclick="this.closest('.mission-question-row').remove();renumberMissionQuestions()" class="px-2 py-1 text-red-500 hover:bg-red-50 rounded-lg text-lg" aria-label="ลบคำถาม">×</button>`:''}</div>`}
+function openAddMissionForm(){$('add-mission-form').classList.remove('hidden');['name','detail','deadline','link'].forEach(k=>$('new-mission-'+k).value='');$('new-mission-score').value='10';$('mission-question-list').innerHTML=qRow(1);$('new-mission-name').focus()}
+function addMissionQuestionField(){const l=$('mission-question-list');l.insertAdjacentHTML('beforeend',qRow(l.querySelectorAll('.mission-question-row').length+1));l.lastElementChild.querySelector('textarea').focus()}
+function renumberMissionQuestions(){document.querySelectorAll('#mission-question-list .mission-question-row').forEach((r,i)=>{r.querySelector('.question-number').textContent=`${i+1}.`;r.querySelector('textarea').setAttribute('aria-label',`คำถามข้อที่ ${i+1}`)})}
+const getMissionQuestions=()=>[...document.querySelectorAll('#mission-question-list .mission-question-input')].map(i=>i.value.trim()).filter(Boolean).join('\n');
+function hideAddMission(){$('add-mission-form').classList.add('hidden')}
+async function saveMission(){const name=$('new-mission-name').value.trim(),btn=$('save-mission-btn');if(!name){showToast('กรุณาใส่ชื่อภารกิจ','error');return}if(records.length>=999){showToast('ข้อมูลเต็ม (999 รายการ)','error');return}if(!ready){showToast('ระบบบันทึกยังไม่พร้อม กรุณาลองใหม่อีกครั้ง','error');return}if(btn.disabled)return;const rawLink=$('new-mission-link').value.trim();if(rawLink&&!safeUrl(rawLink)){showToast('กรุณาใส่ลิงค์ http หรือ https','error');return}btn.disabled=true;btn.textContent='⏳ กำลังสร้าง...';try{const r=await window.dataSdk.create({...blankRecord(),type:'mission',mission_name:clean(name,500),mission_detail:clean($('new-mission-detail').value,3500),deadline:$('new-mission-deadline').value?new Date($('new-mission-deadline').value).toISOString():'',max_score:Math.max(1,parseInt($('new-mission-score').value,10)||10),link:clean(rawLink,1500),question:clean(getMissionQuestions(),7000)});if(r.isOk){showToast('เพิ่มภารกิจสำเร็จ! 🎉','success');hideAddMission()}else showToast('บันทึกไม่สำเร็จ กรุณาลองใหม่','error')}catch(_){showToast('บันทึกไม่สำเร็จ กรุณาลองใหม่อีกครั้ง','error')}finally{btn.disabled=false;btn.textContent='สร้าง'}}
+function deleteMission(id){rm('delete-context-menu');if(!records.some(d=>d.__backendId===id&&d.type==='mission'))return;requestMissionCode('delete',id)}
+function openDeleteConfirmation(id){if(!records.some(d=>d.__backendId===id&&d.type==='mission'))return;deleteTarget=id;$('delete-modal').classList.remove('hidden')}
+function cancelDelete(){deleteTarget=null;$('delete-modal').classList.add('hidden')}
+async function confirmDelete(){const item=records.find(d=>d.__backendId===deleteTarget&&d.type==='mission'),btn=$('confirm-delete-btn');if(!item||btn.disabled)return;btn.disabled=true;btn.textContent='กำลังลบ...';try{for(const s of submissions().filter(d=>d.mission_name===item.mission_name)){const r=await window.dataSdk.delete(s);if(!r.isOk)throw Error('ลบงานที่เกี่ยวข้องไม่สำเร็จ')}const r=await window.dataSdk.delete(item);if(!r.isOk)throw Error('ลบภารกิจไม่สำเร็จ');selectedMission=null;rm('mission-detail-overlay');showToast('ลบสำเร็จ (รวมสถานะที่เกี่ยวข้อง)','success');cancelDelete()}catch(e){showToast(e.message||'ลบไม่สำเร็จ กรุณาลองใหม่','error')}finally{btn.disabled=false;btn.textContent='ลบ'}}
+function startSubmit(id){const m=missions().find(d=>d.__backendId===id);if(!m||isSubmitted(m)||submittingMissions.has(submissionKey(m))){showToast('ภารกิจนี้ส่งแล้วหรือกำลังบันทึก','error');return}closeMission();selectedMission=id;switchPage('submit')}
+function renderSubmitPage(){const m=missions().find(d=>d.__backendId===selectedMission);if(!m){switchPage('missions');return}
+if(isSubmitted(m)){$('page-submit').innerHTML=`<div class="glass-card p-5 max-w-3xl mx-auto"><button onclick="switchPage('missions')" class="text-indigo-500 text-sm mb-3 hover:underline">← กลับ</button><h2 class="text-xl font-bold text-gray-800 mb-4">📤 ส่งงาน: ${E(m.mission_name)}</h2><p class="p-4 rounded-xl bg-green-50 text-green-700 font-bold">✅ ส่งแล้ว — ภารกิจนี้ไม่สามารถส่งซ้ำได้</p></div>`;return}
+const qs=(m.question||'').split('\n').filter(q=>q.trim()),contentUrl=safeUrl(m.link);
+$('page-submit').innerHTML=`<div class="glass-card p-5 max-w-3xl mx-auto"><button onclick="switchPage('missions')" class="text-indigo-500 text-sm mb-3 hover:underline">← กลับ</button><h2 class="text-xl font-bold text-gray-800 mb-4">📤 ส่งงาน: ${E(m.mission_name)}</h2><div class="space-y-4">`
++(contentUrl?`<div class="bg-blue-50 border-l-4 border-blue-500 p-3 rounded"><p class="text-sm font-bold text-blue-700 mb-2">🔗 ลิงค์เนื้อหาภารกิจ</p><a href="${E(contentUrl)}" target="_blank" rel="noopener noreferrer" class="text-sm text-blue-700 font-semibold hover:underline break-all">${E(m.link)}</a></div>`:'')
++(m.mission_detail?`<div class="bg-indigo-50 border-l-4 border-indigo-500 p-3 rounded"><p class="text-sm text-indigo-700"><strong>📝 รายละเอียด:</strong></p><p class="text-sm text-indigo-700 mt-2 whitespace-pre-wrap">${E(m.mission_detail)}</p></div>`:'')
++(qs.length?`<div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-xl"><p class="text-base font-bold text-amber-700 mb-3">❓ คำถามภารกิจ</p><div class="space-y-4">${qs.map((q,i)=>`<div class="bg-white/80 border border-amber-200 rounded-xl p-3"><label for="submit-answer-${i}" class="block text-sm font-bold text-amber-900 mb-2">ข้อ ${i+1}. ${E(q)}</label><textarea id="submit-answer-${i}" class="w-full px-3 py-3 border-2 border-amber-200 rounded-xl text-sm resize-y" rows="3" placeholder="พิมพ์คำตอบข้อ ${i+1}"></textarea></div>`).join('')}</div></div>`:'')
++`<div><label for="submit-link" class="text-sm font-medium text-gray-600">🔗 แนบลิงค์งาน</label><input id="submit-link" type="url" class="w-full mt-1 px-3 py-2 border rounded-xl text-sm" placeholder="https://..."></div><button onclick="submitWork()" id="submit-btn" class="w-full py-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-xl font-bold text-lg hover:opacity-90">ส่งภารกิจ</button></div></div>`}
+function submitWork(){const m=missions().find(d=>d.__backendId===selectedMission),btn=$('submit-btn');if(!m||!btn||btn.disabled)return;if(isSubmitted(m)||submittingMissions.has(submissionKey(m))){showToast('ภารกิจนี้ส่งแล้วหรือกำลังบันทึก ไม่สามารถส่งซ้ำได้','error');return}$('submit-confirm-modal').classList.remove('hidden');$('cancel-submit-confirm').focus()}
+function cancelSubmitConfirm(){$('submit-confirm-modal').classList.add('hidden');$('submit-btn')?.focus()}
+$('cancel-submit-confirm').addEventListener('click',cancelSubmitConfirm);
+$('confirm-submit-btn').addEventListener('click',()=>{if($('submit-confirm-modal').classList.contains('hidden'))return;$('submit-confirm-modal').classList.add('hidden');confirmSubmitWork()});
+async function confirmSubmitWork(){const m=missions().find(d=>d.__backendId===selectedMission),btn=$('submit-btn');if(!m){showToast('ไม่พบภารกิจ กรุณากลับไปเลือกภารกิจใหม่','error');return}if(!btn||btn.disabled)return;const submissionId=submissionKey(m);if(isSubmitted(m)||submittingMissions.has(submissionId)){showToast('ภารกิจนี้ส่งแล้วหรือกำลังบันทึก ไม่สามารถส่งซ้ำได้','error');renderSubmitPage();return}if(!ready){showToast('ระบบบันทึกข้อมูลยังไม่พร้อม','error');return}if(records.length>=999){showToast('ข้อมูลเต็ม 999 รายการ กรุณาลบข้อมูลเก่าก่อน','error');return}const rawLink=$('submit-link').value.trim();if(rawLink&&!safeUrl(rawLink)){showToast('กรุณาใส่ลิงค์ http หรือ https','error');return}
+submittingMissions.add(submissionId);btn.disabled=true;btn.textContent='⏳ กำลังบันทึก...';
+try{const fields=[...document.querySelectorAll('textarea[id^="submit-answer-"]')],answer=fields.length?fields.map((f,i)=>`ข้อ ${i+1}: ${f.value.trim()||'-'}`).join('\n'):'-';
+const r=await window.dataSdk.create({...blankRecord(),type:'submission',mission_name:clean(m.mission_name,500),file_name:m.__backendId,deadline:clean(m.deadline,100),max_score:Number(m.max_score)||10,link:clean(rawLink,2000),answer:clean(answer,12000),status:'รอตรวจ',submitted_at:new Date().toISOString(),username:loggedInUser});
+if(!r.isOk)throw Error('ระบบไม่สามารถยืนยันการบันทึกได้');submittedLocally.add(submissionId);showToast('บันทึกข้อมูลสำเร็จ! 🎉','success');showSubmitSuccess(m.mission_name)}
+catch(e){showToast(`บันทึกไม่สำเร็จ: ${e.message||'กรุณาลองใหม่อีกครั้ง'}`,'error')}
+finally{submittingMissions.delete(submissionId);btn.disabled=false;btn.textContent='ส่งภารกิจ';if(isSubmitted(m)&&currentPage==='submit')renderSubmitPage()}}
+function showSubmitSuccess(name){ov('submit-success-modal',`<div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm animate-scale-in text-center"><div class="bg-gradient-to-r from-green-500 to-emerald-600 px-5 py-6"><div class="text-6xl mb-3">🎉</div><h2 class="text-2xl font-bold text-white">ส่งงานสำเร็จ!</h2></div><div class="p-6"><p class="text-gray-700 mb-4">ภารกิจ <span class="font-semibold">"${E(name)}"</span> ได้รับการบันทึกแล้ว</p><p class="text-sm text-gray-500">กำลังกลับไปหน้าภารกิจ...</p></div></div>`);setTimeout(closeSubmitSuccess,2000)}
+function closeSubmitSuccess(){rm('submit-success-modal');selectedMission=null;if(loggedInUser)switchPage('missions')}
+function renderStatus(subs){let h=`<div class="glass-card p-4 max-w-4xl mx-auto"><h2 class="text-xl font-bold text-gray-800 mb-4">📊 ความก้าวหน้า</h2>`;
+if(!subs.length)h+=`<p class="text-center text-gray-500 py-8">ยังไม่มีการส่งงาน</p>`;
+else{h+=`<div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="bg-indigo-50"><th class="p-3 text-left rounded-tl-xl">ภารกิจ</th><th class="p-3 text-center">ผู้ส่ง</th><th class="p-3 text-center">คะแนน</th><th class="p-3 text-center">ข้อเสนอแนะ</th><th class="p-3 text-center">สถานะ</th><th class="p-3 text-center rounded-tr-xl">วันที่ส่ง</th></tr></thead><tbody>`;
+subs.forEach(s=>{const u=userOf(s.username),score=Number(s.score_received)>=0?`<span class="text-2xl font-bold text-green-600">${Number(s.score_received)}</span><span class="text-gray-500">/${Number(s.max_score)||0}</span>`:`<span class="text-gray-400">-/${Number(s.max_score)||0}</span>`,badge=s.status==='ตรวจแล้ว'?'<span class="px-2 py-1 bg-green-100 text-green-700 rounded-full text-xs font-medium">✅ ตรวจแล้ว</span>':'<span class="px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-medium">⏳ รอตรวจ</span>',who=u?`<button onclick="showTeamInfo('${E(s.username)}')">${E(u.icon||'')} <span class="font-medium">${E(u.team_name||s.username)}</span></button>`:`<span class="font-medium">${E(s.username)}</span>`,fb=s.note?`<button onclick="showFeedbackModal('${E(s.__backendId)}')" class="px-2 py-1 bg-blue-100 text-blue-700 rounded-lg text-xs font-medium">💬 ดู</button>`:'<span class="text-gray-400 text-xs">ไม่มี</span>';
+h+=`<tr class="border-t"><td class="p-3 font-medium">${E(s.mission_name)}</td><td class="p-3 text-center">${who}</td><td class="p-3 text-center">${score}</td><td class="p-3 text-center">${fb}</td><td class="p-3 text-center">${badge}</td><td class="p-3 text-center text-gray-500">${s.submitted_at?new Date(s.submitted_at).toLocaleDateString('th-TH'):'-'}</td></tr>`});
+h+=`</tbody></table></div>`}
+$('page-status').innerHTML=h+'</div>'}
+function showFeedbackModal(id){const s=records.find(d=>d.__backendId===id);if(!s||!s.note)return;ov('feedback-modal-overlay',box('max-w-md','from-blue-600 to-cyan-600','💬 ข้อเสนอแนะ',`<p class="text-sm text-gray-600"><strong>ภารกิจ:</strong> ${E(s.mission_name)}</p><div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded"><p class="text-gray-800 text-sm whitespace-pre-wrap">${E(s.note)}</p></div>`,`<button onclick="rm('feedback-modal-overlay')" class="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg font-medium text-sm">ปิด</button>`))}
+function showTeamInfo(username){const u=userOf(username);if(!u)return;const ms=String(u.members||u.team_members||'').split(/[,\n]/).map(x=>x.trim()).filter(Boolean);ov('team-info-modal',box('max-w-sm','from-indigo-600 to-purple-600',`<span class="text-2xl">${E(u.icon||u.emoji||'')}</span><span>${E(u.team_name||username)}</span>`,`<h3 class="text-sm font-semibold text-gray-700">👥 สมาชิกในทีม</h3>`+(ms.length?`<div class="space-y-2">${ms.map(x=>`<div class="px-3 py-2 bg-indigo-50 border-l-4 border-indigo-500 rounded text-sm font-medium text-gray-800">• ${E(x)}</div>`).join('')}</div>`:'<p class="text-gray-500 text-sm text-center py-4">ไม่มีสมาชิกในทีม</p>'),`<button onclick="rm('team-info-modal')" class="ml-auto px-4 py-2 bg-indigo-600 text-white rounded-lg font-medium text-sm">ปิด</button>`))}
+function renderProgress(list,subs){const sorted=sortedMissions(list),total=sorted.length,completed=completeCount(sorted),pct=total?Math.min(100,Math.round(completed/total*100)):0,bh=pct;
+$('page-progress').innerHTML=`<div class="glass-card p-6 max-w-2xl mx-auto" style="background:#fff;border:2px solid #e5e7eb"><h2 class="text-2xl font-bold text-center mb-8 text-gray-800">🏆 พิชิตภารกิจ</h2><div class="flex flex-col items-center mb-8"><div class="beaker-container"><div class="beaker-top" style="border-color:rgba(99,102,241,.7)"></div><div class="beaker" style="border-color:rgba(255,140,0,.8);background:linear-gradient(180deg,rgba(255,140,0,.15),rgba(255,180,100,.1))"><div style="position:absolute;inset:0;overflow:hidden;border-radius:0 0 16px 16px"><div class="beaker-liquid" style="height:${bh}%;background:linear-gradient(to top,#ff6b1a,#ff8c00,#ffa500,#ffb347,#ffd700);box-shadow:0 0 20px #ff8c0080"></div>${Array.from({length:6},(_,i)=>`<div class="bubble" style="left:${15+i*13}%;animation-delay:${i*.5}s;background:rgba(255,140,0,.5)"></div>`).join('')}</div>${[20,40,60,80].map(p=>`<div class="scale-line" style="top:${p}%;background:#ff8c00"></div><div class="scale-label" style="top:calc(${p}% - 6px);color:#ff6b1a">${Math.round(p/100*total)}</div>`).join('')}</div></div><div class="text-center mt-8"><p class="text-3xl font-black bg-gradient-to-r from-blue-600 via-teal-500 to-cyan-500 bg-clip-text text-transparent">${completed}/${total}</p><p class="text-lg font-bold mt-3 text-black">${pct}% สำเร็จ 🎉</p></div></div><div class="mt-8"><h3 class="font-bold text-black mb-4 text-lg">📋 รายละเอียดภารกิจ</h3><div class="w-full overflow-x-auto pb-4"><div class="flex gap-3 min-w-max px-2">${sorted.map((m,i)=>{const s=subs.find(x=>x.mission_name===m.mission_name&&x.status==='ตรวจแล้ว');return `<div class="flex-shrink-0 px-5 py-4 rounded-xl transition-all hover:scale-110 min-w-[140px] ${s?`bg-gradient-to-br ${COLORS[i%COLORS.length]} border-2 border-white shadow-2xl`:'bg-gradient-to-br from-gray-400 to-gray-500 border-2 border-gray-300 shadow-lg'}"><div class="text-center"><p class="text-sm font-black text-white mb-2">ภารกิจ ${i+1}</p>${s?`<p class="text-5xl font-black text-white">${Number(s.score_received)||0}</p><p class="text-xs font-bold text-white">/ ${Number(s.max_score)||0} ⭐</p>`:`<p class="text-xs font-bold text-gray-100">รอตรวจ</p><p class="text-xs text-gray-50">คะแนนเต็ม ${Number(m.max_score)||0}</p>`}</div></div>`}).join('')}</div></div></div></div>`}
+function getQA(s){const src=s.question||(missions().find(m=>m.mission_name===s.mission_name)?.question||'');return{qs:String(src).split('\n').map(q=>q.trim()).filter(Boolean),as:String(s.answer||'').split(/(?=ข้อ\s*\d+\s*:)/g).map(a=>a.trim()).filter(Boolean)}}
+function renderAdmin(subs){let h=`<div class="max-w-6xl mx-auto"><div class="flex justify-between items-center mb-4"><h2 class="text-xl font-bold" style="color:#ffffff;font-size:20px;line-height:1.4">📝 ตรวจงาน</h2><button onclick="handleAdminLogout()" class="px-3 py-1 bg-red-500 text-white rounded-lg text-xs font-medium hover:bg-red-600">ออกจากระบบ</button></div>`;
+if(!subs.length)h+=`<div class="glass-card p-6"><p class="text-center text-gray-500 text-sm">ยังไม่มีงานที่ส่ง</p></div>`;
+else{h+=`<div class="space-y-2">`;
+subs.forEach(s=>{const g=s.status==='ตรวจแล้ว',u=userOf(s.username),id=E(s.__backendId),{qs}=getQA(s),url=safeUrl(s.link);
+h+=`<div class="glass-card border-l-4 ${g?'border-green-500 bg-green-50':'border-yellow-500 bg-yellow-50'} overflow-hidden"><div class="px-4 py-3 grid grid-cols-2 md:grid-cols-5 gap-3 items-center border-b border-gray-200"><div class="min-w-0"><p class="text-xs text-gray-600 font-semibold mb-0.5">👥 ทีมผู้ส่ง</p><button type="button" onclick="showTeamInfo('${E(s.username)}')" class="flex items-center gap-1 max-w-full text-left hover:opacity-75"><span class="text-lg">${E(u?.icon||'😊')}</span><span class="text-xs font-bold text-gray-800 truncate">${E(u?(u.team_name||u.username):s.username)}</span></button></div><div class="min-w-0"><p class="text-xs text-gray-600 font-semibold mb-0.5">🎯 ภารกิจ</p><p class="text-xs font-bold text-gray-800 truncate">${E(s.mission_name)}</p></div><div><p class="text-xs text-gray-600 font-semibold mb-0.5">📅 วันที่</p><p class="text-xs font-bold text-gray-800">${s.submitted_at?new Date(s.submitted_at).toLocaleDateString('th-TH'):'-'}</p></div><div><label for="score-${id}" class="text-xs text-gray-600 font-semibold mb-0.5 block">⭐ คะแนน</label><div class="flex items-center gap-2"><input id="score-${id}" type="number" class="w-20 px-3 py-1 border-2 border-gray-300 rounded text-center font-bold text-sm" value="${Number(s.score_received)>=0?Number(s.score_received):''}" placeholder="0" min="0" max="${Number(s.max_score)||0}"><span class="text-xs font-bold text-gray-600">/ ${Number(s.max_score)||0}</span></div></div><div><p class="text-xs text-gray-600 font-semibold mb-0.5">สถานะ</p><span class="inline-block px-2 py-1 rounded text-xs font-bold ${g?'bg-green-200 text-green-800':'bg-yellow-200 text-yellow-800'}">${E(s.status)}</span></div></div><div class="px-4 py-3 space-y-2">${s.mission_detail?`<p class="text-xs bg-indigo-100 border-l-4 border-indigo-500 pl-3 py-2 rounded">📝 <b>รายละเอียด:</b> <span class="font-bold text-indigo-800">${E(s.mission_detail)}</span></p>`:''}${qs.length?`<div class="text-sm bg-amber-100 border-l-4 border-amber-500 pl-3 py-2 rounded"><p class="font-semibold text-amber-800 mb-2">❓ คำถาม: ${qs.length} ข้อ</p><div class="space-y-1.5">${qs.map((q,i)=>`<div class="bg-white/70 rounded-lg"><button type="button" onclick="openAnswerPopupFor('${id}',${i})" class="w-full px-3 py-3 text-left text-amber-950 font-semibold text-xs hover:bg-white flex items-center justify-between gap-2"><span>ข้อ ${i+1}. ${E(q)}</span><span class="text-amber-600 text-base">▸</span></button></div>`).join('')}</div></div>`:''}${url?`<p class="text-xs bg-blue-100 border-l-4 border-blue-500 pl-3 py-2 rounded">🔗 <b>ลิงค์:</b> <a href="${E(url)}" target="_blank" rel="noopener noreferrer" class="text-blue-600 hover:underline break-all font-bold">${E(s.link)}</a></p>`:''}<div><label for="feedback-${id}" class="text-xs font-semibold text-gray-700 mb-1 block">💬 ข้อเสนอแนะ</label><textarea id="feedback-${id}" class="w-full px-3 py-2 border-2 border-gray-300 rounded text-xs resize-none" rows="2" placeholder="ข้อเสนอแนะ...">${E(s.note||'')}</textarea></div><button onclick="saveGrade('${id}',this)" class="w-full px-3 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded font-bold text-xs hover:shadow-lg">💾 บันทึก</button></div></div>`});
+h+='</div>'}
+$('page-admin').innerHTML=h+'</div>'}
+function openAnswerPopupFor(id,i){const s=records.find(d=>d.__backendId===id);if(!s)return;const{qs,as}=getQA(s),ans=as[i]||(i===0&&!as.length?(s.answer||'ยังไม่ได้ตอบ'):'ยังไม่ได้ตอบ');ov('answer-popup-overlay',box('max-w-lg','from-amber-500 to-orange-500',`ข้อ ${i+1}. ${E(qs[i]||'')}`,`<p class="text-xs font-semibold text-amber-700">✏️ คำตอบของผู้เรียน</p><div class="rounded-xl border-2 border-amber-200 bg-amber-50 p-4 min-h-[90px]"><p class="text-sm font-medium text-amber-950 whitespace-pre-wrap">${E(ans)}</p></div>`,`<button onclick="rm('answer-popup-overlay')" class="ml-auto px-5 py-2 bg-amber-500 text-white rounded-lg font-semibold text-sm">ปิด</button>`),'z-[1100]')}
+async function saveGrade(id,btn){const item=records.find(d=>d.__backendId===id);if(!item||btn.disabled)return;const score=Number($(`score-${id}`).value),note=$(`feedback-${id}`).value.trim();if(!$(`score-${id}`).value||!Number.isInteger(score)||score<0||score>Number(item.max_score)){showToast('กรุณาใส่คะแนนที่ถูกต้อง','error');return}btn.disabled=true;btn.textContent='⏳ กำลังบันทึก...';try{const r=await window.dataSdk.update({...item,score_received:score,note,status:'ตรวจแล้ว'});showToast(r.isOk?'บันทึกข้อเสนอแนะสำเร็จ ✅':'เกิดข้อผิดพลาด',r.isOk?'success':'error');if(r.isOk&&currentPage==='admin')renderAdmin(submissions())}catch(_){showToast('เกิดข้อผิดพลาด','error')}finally{btn.disabled=false;btn.textContent='💾 บันทึก'}}
+function handleAdminLogout(){switchPage('missions')}
+initializeData();
+setInterval(()=>{if(currentPage==='missions'&&loggedInUser&&!selectedMission)renderCurrentPage()},30000);
+</script>
+</body>
+</html>
